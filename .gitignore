@@ -1,0 +1,7 @@
+.DS_Store
+
+# Reference/source material the site doesn't use.
+# The screen recordings are also over GitHub's 100 MB file limit.
+assets/*.mov
+assets/ksquarearcade-photo-download-1of1/
+assets/ksquarearcade-photo-download-1of1.zip

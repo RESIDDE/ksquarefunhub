@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js')</script>
+<title>Ksquare FunHub — Play With You | Arcade, Racing & Shooting Sims</title>
+<meta name="description" content="Ksquare FunHub — arcade, racing simulators, shooting sims, VR and more. We're here to play with you.">
+<link rel="icon" href="assets/logo-mark.png">
+<link rel="preload" as="image" href="assets/img/mech.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter+Tight:wght@400;500;600;700&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
+<style>
+/* ============ Theme (taken from the reference site's stylesheet) ============ */
+:root{
+  --lime:#b6fe00;
+  --forest:#034102;     /* page base */
+  --ink:#013900;        /* dark green text */
+  --orange:#ff7e00;
+  --yellow:#fcd805;
+  --nav-face:#fff1a2;
+  --cream:#f1ebcd;
+  --paper:#fdfbe8;
+  --kraft:#c99c68;
+  --kraft-ink:#6e3f0a;
+  --curve:10.336vw;
+  --font-heading:"futura-pt-condensed","Futura PT Condensed","Barlow Condensed","Arial Narrow",sans-serif;
+  --font-body:"Inter Tight",Inter,system-ui,sans-serif;
+  --font-note:"Nothing You Could Do",cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--forest);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+main{display:block;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.h{font-family:var(--font-heading);font-weight:800;text-transform:uppercase;letter-spacing:-.03em;line-height:.8}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:999}
+
+/* crumpled paper texture on every coloured sheet */
+.paper{position:relative;isolation:isolate}
+.paper::before{content:"";position:absolute;inset:0;border-radius:inherit;background:url(assets/crumple.jpg) 0 0/1200px 1200px;mix-blend-mode:soft-light;opacity:.72;pointer-events:none;z-index:-1}
+.forest.paper::before{opacity:.32}
+.lime{--bg:var(--lime);background:var(--bg)} .forest{--bg:var(--forest);background:var(--bg)} .orange{--bg:var(--orange);background:var(--bg)}
+/* every sheet's bottom edge is one wide, gentle arc that bulges over the next section (like the reference).
+   The colour and paper texture sit on pseudo-elements masked to that shape, so nothing inside the section gets clipped. */
+:root{--arc-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1000Q500 200 0 0Z'/%3E%3C/svg%3E")}
+.arc{background:transparent}
+.arc::after{content:"";position:absolute;inset:0;z-index:-2;background:var(--bg);pointer-events:none}
+.arc::before,.arc::after{-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--curve) + 1px) no-repeat,var(--arc-mask) bottom/100% var(--curve) no-repeat;mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--curve) + 1px) no-repeat,var(--arc-mask) bottom/100% var(--curve) no-repeat}
+
+/* tags with the little dotted handle */
+.tag{display:inline-flex;align-items:center;gap:.55em;font-family:var(--font-heading);font-weight:800;text-transform:uppercase;font-size:clamp(.85rem,1.15vw,1.25rem);line-height:1;padding:.55em .9em .5em .6em;border-radius:.35em;white-space:nowrap}
+.tag::before{content:"";width:.18em;height:1em;background:radial-gradient(circle,currentColor 45%,transparent 50%) 0 0/100% 33.3%}
+.tag.dark{background:var(--ink);color:var(--lime)}
+.tag.yel{background:var(--yellow);color:#c45a00}
+
+/* handwritten note with crossed guide lines */
+.note{position:absolute;font-family:var(--font-note);font-size:clamp(.85rem,1.15vw,1.25rem);line-height:1.25;padding:.7em 0 0 1.6em;transform:rotate(-6deg);width:12em}
+.note::before{content:"";position:absolute;left:-.2em;right:-1em;top:.3em;height:1.5px;background:currentColor;transform:rotate(-4deg);transform-origin:left}
+.note::after{content:"";position:absolute;left:.9em;top:-.8em;width:1.5px;height:calc(100% + 2em);background:currentColor}
+
+/* photo-style cards (placeholders until real photos are dropped in) */
+.pcard{position:relative;border-radius:22%;background:linear-gradient(var(--a,160deg),var(--c1,#5a2bd0) 0 58%,var(--c2,#ff6a1a) 58%);display:grid;place-items:center;font-size:calc(var(--w,20vw) * .42);line-height:1;width:var(--w,20vw);aspect-ratio:1;rotate:var(--rot,-6deg);box-shadow:calc(var(--w,20vw) * -.04) calc(var(--w,20vw) * .045) 0 rgba(0,40,0,.32);transition:rotate .6s cubic-bezier(.34,1.56,.64,1)}
+.pcard:hover{rotate:calc(var(--rot,-6deg) * -1)}
+.pcard>span{filter:drop-shadow(0 .6vw .8vw rgba(0,0,0,.25))}
+.tape{position:absolute;height:18%;width:62%;left:19%;top:-8%;background:linear-gradient(180deg,#d9b98a,#c9a273);opacity:.92;rotate:-3deg;box-shadow:0 2px 4px rgba(0,0,0,.12);clip-path:polygon(2% 0,98% 4%,100% 50%,97% 100%,1% 96%,0 45%)}
+.tape.clear{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(235,240,225,.35))}
+/* real venue photos inside the rounded cards */
+.pcard.photo{background:#0b0b1a}
+.pcard.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--op,50% 50%);border-radius:inherit}
+.pcard.photo .tape{z-index:2}
+/* machine cut-outs: a JPEG colour plate + a PNG alpha mask (much lighter than a transparent PNG) */
+.cut{position:relative;filter:drop-shadow(-1vw 1.4vw 0 rgba(0,40,0,.3))}
+.cut img{display:block;width:100%;height:auto;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+/* taped photo prints for the collage */
+.print{background:var(--paper);padding:1vw 1vw 3.4vw;box-shadow:-1.5vw 2vw 3vw rgba(0,0,0,.4)}
+.print img{width:100%;height:100%;object-fit:cover;object-position:var(--op,50% 50%);display:block}
+.print figcaption{position:absolute;left:0;right:0;bottom:.8vw;text-align:center;font-family:var(--font-note);color:var(--ink);font-size:clamp(.8rem,1.3vw,1.4rem)}
+.print .tape{z-index:2}
+/* paper that sways in a breeze: JS drives the tilt (stronger when you scroll fast), .wave adds a ripple */
+.flutter{transform-origin:var(--fo,50% 0);will-change:transform}
+.flutter::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;background:linear-gradient(var(--sa,172deg),rgba(255,255,255,var(--sh,0)) 0%,rgba(255,255,255,0) 42%,rgba(0,0,0,0) 58%,rgba(0,0,0,var(--sd,0)) 100%)}
+.wave{filter:url(#paperWave)}
+
+/* round game "labels" (built by JS, same idea as the reference's tape labels) */
+.badge{display:block;border-radius:50%;filter:drop-shadow(-.5vw .7vw 0 rgba(0,40,0,.28))}
+.badge svg{display:block;width:100%;height:100%}
+.badge text{font-family:var(--font-heading);font-weight:800;text-transform:uppercase}
+
+/* ============ Fixed UI ============ */
+.pull{position:fixed;top:0;right:1.6vw;z-index:120;width:clamp(96px,9.4vw,150px);height:clamp(62px,5.9vw,94px);background:var(--cream);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);display:flex;flex-direction:column;align-items:center;padding-top:clamp(14px,1.4vw,22px);gap:clamp(4px,.4vw,8px);font-family:var(--font-heading);font-weight:800;color:var(--ink);font-size:clamp(.9rem,1.2vw,1.3rem);cursor:grab;touch-action:none;user-select:none;transition:transform .7s cubic-bezier(.34,1.3,.64,1);filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+.pull::before{content:"";width:86%;height:2px;background:radial-gradient(circle,var(--ink) 45%,transparent 50%) 0 0/6px 2px}
+.pull:hover{transform:translateY(8px)}
+.nav-open .pull{transform:translateY(var(--dh,60vh))}
+.drawer{position:fixed;left:0;right:0;top:0;z-index:110;background:var(--cream);padding:clamp(70px,7vw,110px) 4vw calc(var(--curve) * .6 + 3vw);border-bottom-left-radius:50% 5vw;border-bottom-right-radius:50% 5vw;transform:translateY(-105%);transition:transform .7s cubic-bezier(.34,1.3,.64,1),box-shadow .7s}
+.nav-open .drawer{transform:none;box-shadow:0 2vw 4vw rgba(0,0,0,.35)}
+.drawer ul{list-style:none;display:flex;justify-content:space-between;gap:2vw;flex-wrap:wrap}
+.drawer a{display:flex;flex-direction:column;align-items:center;gap:1vw;font-family:var(--font-heading);font-weight:800;font-size:clamp(1.6rem,3.6vw,4rem);text-transform:uppercase;line-height:.9}
+.drawer a .badge{width:clamp(70px,9vw,140px);transition:rotate .6s cubic-bezier(.34,1.56,.64,1)}
+.drawer a:hover .badge{rotate:-25deg}
+.drawer a:hover span{color:var(--orange)}
+.scrim{position:fixed;inset:0;z-index:105;background:rgba(1,30,0,.45);opacity:0;pointer-events:none;transition:opacity .5s}
+.nav-open .scrim{opacity:1;pointer-events:auto}
+
+.sound{transition:transform .6s cubic-bezier(.34,1.56,.64,1) .35s;position:fixed;right:1.6vw;bottom:1.6vw;z-index:100;width:clamp(64px,5.6vw,90px);height:clamp(30px,2.6vw,42px);border-radius:99px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25);display:flex;align-items:center;padding:3px}
+.sound .knob{width:calc(clamp(30px,2.6vw,42px) - 6px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7 0 18%,transparent 20%),radial-gradient(circle,#c9a85a 0 40%,#e6cf8e 42% 100%);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.sound svg{width:40%;margin-left:auto;margin-right:8%;opacity:.35}
+.sound.on .knob{transform:translateX(calc(clamp(64px,5.6vw,90px) - clamp(30px,2.6vw,42px)))}
+.sound.on svg{margin-left:10%;opacity:.9}
+.sound-hint{position:fixed;z-index:100;right:calc(1.6vw + clamp(64px,5.6vw,90px) + 10px);bottom:calc(1.6vw + 1px);background:var(--ink);color:var(--lime);font:800 clamp(.8rem,1vw,1.05rem)/1 var(--font-heading);text-transform:uppercase;letter-spacing:.02em;padding:.8em 1.1em .7em;border-radius:99px;box-shadow:0 3px 10px rgba(0,0,0,.3);pointer-events:none;transition:opacity .5s;animation:nudge 2.4s ease-in-out infinite;white-space:nowrap}
+.sound-hint.hide{opacity:0}
+@keyframes nudge{50%{transform:translateX(-5px)}}
+
+/* ============ 0. Intro (same sequence as the reference: flat screen + logo, colour wipe, page assembles) ============ */
+#intro{display:none}
+.js #intro{display:block;position:fixed;inset:0;z-index:400;overflow:hidden;animation:introSafety .01s 7s forwards}
+@keyframes introSafety{to{visibility:hidden;pointer-events:none}}
+.il{--ic:max(13vw,70px);position:absolute;left:0;right:0;top:0;height:calc(100% + var(--ic));background:var(--c);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--ic) + 1px) no-repeat,var(--arc-mask) bottom/100% var(--ic) no-repeat;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--ic) + 1px) no-repeat,var(--arc-mask) bottom/100% var(--ic) no-repeat;
+  transition:transform .9s cubic-bezier(.76,0,.24,1) calc(var(--i) * .065s);will-change:transform}
+#intro.go .il{transform:translateY(calc(-100% - 4px))}
+.il-top{display:grid;place-items:center;padding-bottom:var(--ic)}
+.il-logo{width:min(22vw,30vh);opacity:0;transform:perspective(900px) rotateY(95deg) rotate(-18deg) scale(.55);transition:transform .9s cubic-bezier(.34,1.56,.64,1),opacity .25s;filter:drop-shadow(0 1vw 1.2vw rgba(1,57,0,.25))}
+#intro.logo .il-logo{opacity:1;transform:perspective(900px) rotateY(0deg) rotate(-6deg) scale(1)}
+html.intro-lock,html.intro-lock body{overflow:hidden}
+/* things that arrive after the wipe */
+.js body:not(.ready) .pull{transform:translateY(-130%)}
+.js body:not(.ready) .sound{transform:scale(0)}
+.js body:not(.ready) .sound-hint{opacity:0}
+.typein .tc{opacity:0;transition:opacity 0s linear var(--d)}
+.typein.in .tc{opacity:1}
+.hero h1.wonk .l{clip-path:inset(-40%);transition:transform .75s cubic-bezier(.34,1.56,.64,1) var(--d),clip-path .42s cubic-bezier(.3,.7,.2,1) var(--d),opacity 0s var(--d)}
+.hero h1.wonk:not(.in) .l{opacity:1;clip-path:inset(0 0 100% 0);transform:translateY(-28%) rotate(calc(var(--r,0deg) * 3)) scale(1.04)}
+
+/* ============ 1. Hero ============ */
+.hero{z-index:5;height:89vh;min-height:500px;padding:4.6vh 0 0;text-align:center}
+.hero-top{display:flex;align-items:center;justify-content:center;gap:2vw;margin-bottom:-.8vh}
+.hero-top .h{font-size:clamp(1.1rem,min(2.25vw,3.9vh),2.8rem)}
+.hero-top img{width:clamp(80px,min(11.5vw,17vh),220px);filter:drop-shadow(0 .5vw .6vw rgba(1,57,0,.35));transform:translateY(-160%) rotate(-28deg);opacity:0;transition:transform .8s cubic-bezier(.34,1.56,.64,1) .05s,opacity .2s .05s}
+.in .hero-top img{transform:rotate(-4deg);opacity:1}
+.hero h1{font-size:min(21vw,30.5vh);line-height:.78;letter-spacing:-.02em}
+.hero h1 .row{display:block;white-space:nowrap}
+.hero-ride{position:absolute;left:50%;top:calc(100% - 21vh);width:min(25vw,40vh);translate:-50% 0;z-index:20;will-change:transform}
+.hero-ride .glow{position:absolute;left:8%;right:8%;bottom:-2%;height:18%;border-radius:50%;background:radial-gradient(closest-side,rgba(120,120,255,.55),transparent);filter:blur(1.4vw);z-index:-1}
+
+/* wonky letters */
+.wonk .l{display:inline-block;transform:translateY(var(--y,0)) rotate(var(--r,0deg)) scale(var(--s,1));transition:transform .95s cubic-bezier(.34,1.56,.64,1) var(--d,0s),opacity .35s var(--d,0s)}
+.wonk:not(.in) .l{transform:translateY(-45%) rotate(calc(var(--r,0deg) * -4)) scale(.5);opacity:0}
+
+/* ============ 2. Story (dark green collage) ============ */
+.story{z-index:2;height:154vw;margin-top:calc(var(--curve) * -1);overflow:hidden;color:var(--lime)}
+.story .it{position:absolute}
+.todo{left:9vw;top:37vw;width:22vw;padding:3.6vw 2.4vw 4vw;background:linear-gradient(180deg,#ffd84a,#f9c92a);color:#6a3a08;rotate:-2deg;box-shadow:-1.2vw 2.4vw 2.5vw rgba(0,0,0,.35)}
+.todo .h{font-size:3.4vw;color:#7a3b0b}
+.todo ul{list-style:none;margin-top:1.4vw;font-family:var(--font-note);font-size:1.1vw}
+.todo li{display:flex;gap:.7vw;align-items:center;border-bottom:1.5px dotted #7a3b0b88;padding:.35vw 0}
+.todo li::before{content:"";width:.8vw;height:.8vw;border:1.5px solid #7a3b0b;border-radius:50%;flex:none}
+.todo .tape{top:-1.6vw;height:4vw;width:60%}
+.kraft{left:48vw;top:38vw;width:54vw;height:66vw;background:url(assets/grain.svg) 0 0/400px,linear-gradient(160deg,#d2a876,#c29260);padding:13vw 4vw 0 11vw;color:var(--kraft-ink);box-shadow:-2vw 2vw 3vw rgba(0,0,0,.35)}
+.kraft p{font-family:var(--font-heading);font-weight:800;text-transform:uppercase;font-size:5.6vw;line-height:.86;letter-spacing:-.01em}
+.kraft .tape{left:14vw;top:-6vw;width:38vw;height:9vw;rotate:0deg;background:linear-gradient(180deg,#e3c294,#d4ac7a)}
+.cleartape{left:44vw;top:60vw;width:11.5vw;height:64vw;background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(230,245,220,.28) 30%,rgba(255,255,255,.16));border-inline:1px solid rgba(255,255,255,.18);backdrop-filter:blur(1px)}
+.flag{left:-4vw;top:89vw;width:42vw;height:34vw;rotate:-15deg;background:repeating-conic-gradient(#16110a 0 25%,#fdfbe8 0 50%) 0 0/5.2vw 5.2vw;box-shadow:-1.5vw 2vw 3vw rgba(0,0,0,.4);border:1.6vw solid #fdfbe8}
+.flag .tape{top:-4vw;height:6vw}
+.flag em{position:absolute;right:-3vw;bottom:-3vw;width:12vw;aspect-ratio:1;border-radius:50%;background:var(--lime);color:var(--ink);display:grid;place-items:center;font:800 4vw/1 var(--font-heading);font-style:normal;rotate:12deg;box-shadow:-.5vw .7vw 0 rgba(0,0,0,.25)}
+.sign{left:57vw;top:105vw;width:42vw;height:31vw;rotate:6deg}
+.sign .tape{top:-1.8vw;height:3.6vw}
+.pl{left:25vw;top:121vw;width:25vw;height:30vw;rotate:-7deg;--op:62% 50%}
+.pl .tape{top:-1.6vw;height:3.4vw;width:50%;left:25%;rotate:4deg}
+.story .note{color:var(--lime);left:4vw;top:77vw;rotate:-2deg}
+
+/* ============ 3. Ribbon marquee + Games (orange) ============ */
+.games{z-index:4;padding:12vw 0 calc(var(--curve) + 8vw);text-align:center;color:var(--yellow)}
+.ribbon{position:absolute;left:0;right:0;top:-17vw;width:100%;z-index:5;pointer-events:none}
+.ribbon text{font-family:var(--font-heading);font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+.g-stage{position:relative;margin-top:2vw}
+.g-the{font-size:20vw;line-height:.78;margin-top:1.4vw}
+.g-hero{position:relative;z-index:3;height:30vw;margin:-8.5vw auto 0;display:flex;justify-content:center;align-items:flex-end}
+.g-hero .cut{height:100%}
+.g-hero .cut img{height:100%;width:auto}
+.g-hero .cut.swap{animation:swap .7s cubic-bezier(.34,1.56,.64,1)}
+.g-sticker{position:absolute;z-index:4;width:10.5vw;left:calc(50% - 21vw);bottom:-1.5vw;rotate:-12deg}
+@keyframes swap{0%{transform:scale(.6) rotate(-90deg);opacity:0}100%{transform:none;opacity:1}}
+.g-word{position:relative;z-index:2;font-size:min(15.5vw,calc(150vw / var(--n,8)));line-height:.8;margin-top:-4.5vw;white-space:nowrap}
+.explore{position:absolute;z-index:6;left:calc(50% + 10vw);top:15vw;width:11.5vw;aspect-ratio:1;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;rotate:8deg;box-shadow:0 .7vw 2vw rgba(0,0,0,.18);transition:rotate .5s cubic-bezier(.34,1.56,.64,1),scale .5s}
+.explore::before{content:"";position:absolute;inset:5%;border-radius:50%;border:2px dotted var(--ink)}
+.explore b{font:800 2.45vw/.8 var(--font-heading);letter-spacing:-.03em}
+.explore i{position:absolute;bottom:20%;width:2.2vw;height:2.2vw;border-radius:50%;background:var(--lime);display:grid;place-items:center;font-style:normal;font-size:1.1vw;font-weight:700}
+.explore:hover{rotate:-6deg;scale:1.06}
+.g-p1{position:absolute;left:14vw;top:7vw;--w:11vw;--rot:-8deg}
+.g-p2{position:absolute;right:16vw;top:19vw;--w:11vw;--rot:9deg}
+.g-side{position:absolute;left:.8vw;top:44%;text-align:left;width:15vw}
+.g-tags{display:flex;flex-direction:column;align-items:flex-start;gap:.9vw}
+.g-side p{color:var(--yellow);font-weight:500;font-size:clamp(.85rem,1.15vw,1.25rem);line-height:1.3;margin-top:4.4vw}
+.g-roll{position:absolute;right:.6vw;top:38%;display:flex;flex-direction:column;align-items:center;gap:.4vw;z-index:8}
+.g-roll .hand{font-family:var(--font-note);color:var(--yellow);font-size:clamp(.85rem,1.1vw,1.2rem);rotate:-8deg}
+.g-roll button{width:7.4vw;margin-top:-1.4vw;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.g-roll button:hover{transform:translateX(-12%) rotate(-20deg)}
+.g-roll button.on{transform:translateX(-22%) scale(1.12)}
+
+/* ============ 3b. Beyond the games: poster wall ============ */
+.more{z-index:3;margin-top:calc(var(--curve) * -1);padding:calc(var(--curve) + 7vw) 4vw calc(var(--curve) + 11vw);text-align:center;color:var(--lime)}
+.more-head{display:flex;flex-direction:column;align-items:center;gap:1.6vw}
+.more-head h2{font-size:7.2vw;line-height:.84;color:var(--paper)}
+.more-head h2 em{font-style:normal;color:var(--lime)}
+.tag.lime{background:var(--lime);color:var(--ink)}
+.wall{--pw:20.6vw;position:relative;display:grid;grid-template-columns:repeat(4,var(--pw));justify-content:center;align-items:start;gap:2.6vw;margin-top:6vw}
+.wall .note{color:var(--nav);left:2vw;bottom:-8vw;text-align:left}
+.poster{position:relative;width:var(--pw);aspect-ratio:3/4.4;background:var(--pbg);color:var(--pin);border:calc(var(--pw) * .035) solid var(--paper);box-shadow:-1.4vw 2vw 2.6vw rgba(0,0,0,.42);padding:calc(var(--pw) * .07) calc(var(--pw) * .06) 0;display:flex;flex-direction:column;align-items:center;text-align:center;rotate:var(--rot,0deg);transition:rotate .6s cubic-bezier(.34,1.56,.64,1)}
+.poster:hover{rotate:calc(var(--rot,0deg) * -.6)}
+.js .wall.deal-wait .poster{opacity:0}
+.poster:nth-child(2){margin-top:5vw}.poster:nth-child(3){margin-top:1.5vw}.poster:nth-child(4){margin-top:6.5vw}
+.poster::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,var(--dot) 30%,transparent 34%) 0 0/calc(var(--pw) * .05) calc(var(--pw) * .05);-webkit-mask:linear-gradient(160deg,#000,transparent 60%);mask:linear-gradient(160deg,#000,transparent 60%);pointer-events:none}
+.poster .tape{top:calc(var(--pw) * -.08);height:calc(var(--pw) * .12);width:50%;left:25%;z-index:4}
+.p-kicker{position:relative;font:700 calc(var(--pw) * .042)/1.1 var(--font-body);text-transform:uppercase;letter-spacing:.08em;opacity:.85;white-space:nowrap}
+.p-title{position:relative;font-size:calc(var(--pw) * .24);line-height:.8;margin-top:calc(var(--pw) * .03);text-shadow:calc(var(--pw) * .014) calc(var(--pw) * .014) 0 var(--acc)}
+.p-art{position:relative;width:100%;height:calc(var(--pw) * .52);margin-top:auto;display:flex;align-items:flex-end;justify-content:center}
+.p-art svg{width:100%;height:100%;overflow:visible}
+.p-art .cut{height:100%}.p-art .cut img{height:100%;width:auto}
+.p-sub{position:relative;font:600 calc(var(--pw) * .047)/1.25 var(--font-body);margin-top:calc(var(--pw) * .04);max-width:24ch}
+.p-foot{position:relative;align-self:stretch;display:flex;align-items:center;justify-content:center;gap:.5em;margin-top:calc(var(--pw) * .04);padding:calc(var(--pw) * .03) 0;border-top:2px dashed currentColor;font:800 calc(var(--pw) * .05)/1 var(--font-heading);text-transform:uppercase}
+.p-foot img{height:1.5em;width:auto}
+.p-burst{position:absolute;z-index:5;top:calc(var(--pw) * -.09);right:calc(var(--pw) * -.11);width:calc(var(--pw) * .32);aspect-ratio:1;background:var(--acc);color:var(--ink);display:grid;place-items:center;text-align:center;font:800 calc(var(--pw) * .055)/.95 var(--font-heading);text-transform:uppercase;rotate:12deg;clip-path:polygon(50% 0%,61% 12%,75% 5%,79% 20%,95% 21%,90% 36%,100% 46%,90% 57%,97% 71%,82% 75%,80% 91%,66% 87%,55% 100%,44% 89%,30% 96%,25% 81%,9% 79%,13% 64%,0% 53%,10% 41%,3% 27%,18% 22%,21% 7%,36% 11%)}
+
+/* ============ 4. Why we exist (lime) + horizontal rows + CTA ============ */
+.why{z-index:2;margin-top:calc(var(--curve) * -1);padding-top:calc(var(--curve) + 8vw)}
+.why-head{text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.6vw}
+.why-head h2{font-size:7.2vw;line-height:.84}
+.hs{position:relative}
+.hs-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center}
+.hs-track{display:flex;align-items:center;width:max-content;will-change:transform;--big:min(46vh,34vw)}
+.panel{position:relative;display:flex;align-items:center;gap:2vw;padding:0 4vw;height:100vh}
+.panel .big{font-size:var(--big);line-height:.76;letter-spacing:-.04em;white-space:nowrap}
+.panel .idx{position:absolute;left:1vw;top:calc(50% - var(--big) * .45);width:clamp(34px,3.2vw,52px)}
+.panel .pcard{--w:calc(var(--big) * .78);flex:none}
+.panel .badge{position:absolute;width:calc(var(--big) * .78);z-index:4}
+.panel .note{color:var(--ink);font-size:clamp(.9rem,1.3vw,1.4rem)}
+.arrow{flex:none;width:min(26vw,40vh);color:var(--ink)}
+.cta{position:relative;text-align:center;padding:6vw 4vw calc(var(--curve) + 10vw)}
+.cta .kicker{font-weight:700;font-size:clamp(1rem,1.7vw,1.8rem)}
+.cta h2{font-size:12vw;margin:2vw 0 3.4vw}
+.cta-btn{display:inline-flex;align-items:center;gap:.8em;background:var(--ink);color:var(--lime);border-radius:99px;padding:.35em 1.4em .35em .35em;font:800 clamp(1.2rem,2.2vw,2.4rem)/1 var(--font-heading);text-transform:uppercase}
+.cta-btn .disc{width:2.2em;aspect-ratio:1;border-radius:50%;background:var(--lime);color:var(--ink);display:grid;place-items:center;transition:transform .5s cubic-bezier(.65,0,.35,1)}
+.cta-btn:hover .disc{transform:rotate(-45deg) scale(1.08)}
+.cta .c1{position:absolute;left:9vw;top:22vw;--w:16vw;--rot:-9deg}
+.cta .c2{position:absolute;right:9vw;top:20vw;--w:14vw;--rot:8deg}
+/* full-width photo band, like the reference's big product photo */
+.band{position:relative;margin:6vw 4vw 0;height:min(78vh,50vw);border-radius:3vw;overflow:hidden;box-shadow:-1.2vw 1.4vw 0 rgba(0,40,0,.28)}
+.band img{position:absolute;left:0;top:-10%;width:100%;height:120%;object-fit:cover;object-position:60% 40%;transform:translate3d(0,var(--py,0px),0) scale(var(--pz,1.05))}
+.band .note{color:var(--lime);left:3vw;bottom:3vw;font-size:clamp(1rem,1.8vw,2rem);width:14em;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.band .tag{position:absolute;right:2.4vw;top:2.4vw}
+
+/* ============ 5. Footer ============ */
+footer{z-index:1;margin-top:calc(var(--curve) * -1);padding:calc(var(--curve) + 4vw) 1vw 0;color:var(--lime);height:max(62vw,100vh);overflow:hidden;text-align:center}
+.f-nav{display:flex;justify-content:space-between;list-style:none}
+.f-nav a{display:flex;flex-direction:column;align-items:center;gap:.8vw;font:800 clamp(1.2rem,2.5vw,2.8rem)/1 var(--font-heading);text-transform:uppercase;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.f-nav a::after{content:"";width:.6vw;height:.6vw;min-width:7px;min-height:7px;border-radius:50%;background:currentColor}
+.f-nav a:hover{transform:translateY(-6px) rotate(-3deg)}
+.f-mark{width:12vw;margin:0 auto -2.4vw;position:relative;z-index:2;filter:drop-shadow(0 .4vw .6vw rgba(0,0,0,.3))}
+.f-word{font-size:13.5vw;line-height:.78}
+.f-badges{position:absolute;left:50%;bottom:-6vw;translate:-50% 0;display:flex;gap:0;width:max-content}
+.f-badges .badge{width:19vw;margin:0 -.4vw;transition:transform .7s cubic-bezier(.34,1.56,.64,1)}
+.f-badges .badge:hover{transform:translateY(-3vw) rotate(-30deg)}
+.soc{position:absolute;width:13vw;aspect-ratio:1;border-radius:50%;background:var(--lime);color:var(--ink);display:grid;place-items:center;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.soc svg{width:26%}
+.soc:hover{transform:scale(1.08) rotate(-10deg)}
+.soc.ig{left:-2vw;bottom:2vw}.soc.fb{right:4vw;bottom:14vw}.soc.tt{right:-1vw;bottom:1vw}
+.copy{position:absolute;left:50%;bottom:.8vw;translate:-50% 0;z-index:5;background:var(--forest);color:var(--lime);font-size:clamp(.7rem,.9vw,.95rem);padding:.2em .8em;border-radius:4px;white-space:nowrap}
+
+.rv{opacity:0;transform:translateY(6vw) rotate(-3deg);transition:opacity .8s,transform 1s cubic-bezier(.34,1.3,.64,1)}
+.rv.in{opacity:1;transform:none}
+
+/* ============ Mobile ============ */
+@media (max-width:860px){
+  :root{--curve:14vw}
+  .hero{height:auto;min-height:0;padding-top:24vw;padding-bottom:calc(var(--curve) + 30vw)}
+  .hero h1{font-size:22vw}
+  .hero-ride{width:46vw;top:auto;bottom:-34vw}
+  /* phone collage: same overlapping layout as the reference (note + tape + cardboard up top, two big prints below) */
+  .story{height:261vw}
+  .todo{left:3vw;top:61vw;width:41vw;padding:6.5vw 4vw 7vw;rotate:-2deg}
+  .todo .h{font-size:7.4vw}.todo ul{font-size:3.1vw;margin-top:2.6vw}.todo li{gap:1.4vw;padding:.9vw 0}.todo li::before{width:2.2vw;height:2.2vw}
+  .todo .tape{top:-3vw;height:7vw}
+  .cleartape{left:41vw;top:65vw;width:11vw;height:102vw}
+  .kraft{left:48vw;top:60vw;width:56vw;height:106vw;padding:17vw 8vw 0 6vw}
+  .kraft p{font-size:6.1vw}
+  .kraft .tape{left:10vw;top:-5vw;width:46vw;height:11vw}
+  .story .note{left:4vw;top:121vw;width:40vw;font-size:4.1vw;color:var(--lime)}
+  .flag{left:-7vw;top:151vw;width:56vw;height:48vw;border-width:3vw;background-size:7vw 7vw}
+  .flag .tape{top:-6vw;height:9vw}.flag em{width:17vw;font-size:5.6vw;right:-4vw;bottom:-4vw}
+  .print{padding:2vw 2vw 7vw}
+  .sign{left:50vw;top:159vw;width:52vw;height:42vw;rotate:8deg}
+  .sign .tape{top:-3.4vw;height:6.5vw}
+  .pl{left:12vw;top:199vw;width:40vw;height:48vw;rotate:-6deg}
+  .pl .tape{top:-3vw;height:6vw}
+  /* PULL ME becomes a vertical tab on the right edge, like the reference on phones */
+  .pull{writing-mode:vertical-rl;top:12px;right:0;width:54px;height:118px;padding:0;justify-content:center;gap:8px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,26% 50%);font-size:1.05rem}
+  .pull::before{width:2px;height:76%;background:radial-gradient(circle,var(--ink) 45%,transparent 50%) 0 0/2px 6px}
+  .ribbon{top:-30vw;width:180%;left:-40%}
+  .games{padding-top:30vw}
+  .g-the{font-size:26vw}.g-hero{height:58vw;margin-top:-7vw}.g-sticker{width:22vw;left:3vw}.g-word{font-size:min(17vw,calc(170vw / var(--n,8)));margin-top:-5vw}
+  .explore{width:24vw;left:auto;right:4vw;top:20vw}.explore b{font-size:5vw}.explore i{width:5vw;height:5vw;font-size:2.6vw}
+  .g-p1,.g-p2{display:none}
+  .g-side{position:relative;left:auto;top:auto;width:auto;padding:8vw 6vw 0;text-align:center}
+  .g-tags{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2vw}
+  .g-side p{margin-top:4vw;font-size:1rem}
+  .g-roll{position:relative;right:auto;top:auto;flex-direction:row;justify-content:center;flex-wrap:wrap;gap:3vw;margin-top:6vw;padding:0 4vw}
+  .g-roll .hand{width:100%}
+  .g-roll button{width:15vw;margin:0}
+  .why-head h2{font-size:12vw}
+  .more-head h2{font-size:12vw}
+  .wall{--pw:43vw;grid-template-columns:repeat(2,var(--pw));gap:10vw 4vw;margin-top:12vw}
+  .poster:nth-child(2){margin-top:8vw}.poster:nth-child(3){margin-top:0}.poster:nth-child(4){margin-top:8vw}
+  .wall .note{position:relative;left:auto;bottom:auto;grid-column:1/-1;margin:2vw auto 0;width:auto;font-size:1.1rem}
+  .hs-track{--big:min(40vh,52vw)}
+  .cta h2{font-size:17vw}.cta .c1,.cta .c2{display:none}
+  .band{height:110vw;margin:10vw 4vw 0}.band .note{font-size:1rem}
+  footer{height:auto;min-height:150vw;padding-bottom:50vw}
+  .f-nav{flex-wrap:wrap;justify-content:center;gap:5vw 8vw}
+  .f-mark{width:26vw}.f-word{font-size:22vw;margin-top:4vw}
+  .f-badges .badge{width:30vw}
+  .soc{width:18vw}.soc.ig{bottom:30vw}.soc.fb{bottom:46vw}.soc.tt{bottom:30vw}
+  .drawer ul{justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!-- ripple filter used by the swaying paper (.wave) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="paperWave" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency="0.005 0.016" numOctaves="1" seed="5" result="n"><animate attributeName="baseFrequency" dur="5s" values="0.005 0.016;0.0068 0.022;0.005 0.016" repeatCount="indefinite"/></feTurbulence><feDisplacementMap id="paperWaveMap" in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- PULL ME bookmark opens the nav drawer -->
+<button class="pull" id="pull" aria-expanded="false" aria-controls="drawer" data-blip>PULL ME</button>
+<div class="scrim" id="scrim"></div>
+<nav class="drawer paper" id="drawer" aria-label="Main">
+  <ul>
+    <li><a href="#top" data-b="fantasy"><i class="badge"></i><span>Home</span></a></li>
+    <li><a href="#why" data-b="mech"><i class="badge"></i><span>About</span></a></li>
+    <li><a href="#games" data-b="pod"><i class="badge"></i><span>Our Games</span></a></li>
+    <li><a href="#more" data-b="gunking"><i class="badge"></i><span>Eat &amp; Shop</span></a></li>
+    <li><a href="#contact" data-b="token"><i class="badge"></i><span>Contact</span></a></li>
+  </ul>
+</nav>
+
+<button class="sound" id="sound" aria-label="Toggle arcade sounds" aria-pressed="false">
+  <span class="knob"></span>
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+</button>
+<div class="sound-hint hide" id="soundHint">🔊 Click or tap for game sounds</div>
+
+<!-- intro: flat lime screen with the logo, then a six-colour wipe (the logo's colours) reveals the page -->
+<div id="intro" aria-hidden="true">
+  <div class="il" style="--c:#4a2a5c;--i:6"></div>
+  <div class="il" style="--c:#2c7fc2;--i:5"></div>
+  <div class="il" style="--c:#6cb33f;--i:4"></div>
+  <div class="il" style="--c:#fcd805;--i:3"></div>
+  <div class="il" style="--c:#f39223;--i:2"></div>
+  <div class="il" style="--c:#e2483f;--i:1"></div>
+  <div class="il il-top" style="--c:#b6fe00;--i:0"><img class="il-logo" src="assets/logo-mark.png" alt=""></div>
+</div>
+
+<main id="main">
+  <!-- 1. HERO -->
+  <section class="hero lime paper arc" id="top">
+    <div class="hero-top">
+      <span class="h">We're</span>
+      <img src="assets/logo-mark.png" alt="Ksquare FunHub">
+      <span class="h">here to</span>
+    </div>
+    <h1 class="h wonk" id="heroTitle"><span class="row">Play</span><span class="row">with you</span></h1>
+    <div class="hero-ride" id="heroRide" data-sfx="mech" data-sfx-scroll="mech"><span class="glow"></span><div class="cut"><img src="assets/img/mech.jpg" alt="The ride-on battle mech at Ksquare FunHub" style="-webkit-mask-image:url(assets/img/mech-mask.png);mask-image:url(assets/img/mech-mask.png)"></div></div>
+  </section>
+
+  <!-- 2. STORY collage -->
+  <section class="story forest paper" aria-label="Our story">
+    <div class="it todo flutter wave" data-k="1.5">
+      <div class="tape"></div>
+      <div class="h">To-do list</div>
+      <ul><li>beat my high score</li><li>birthday party saturday</li><li>race night with the squad</li></ul>
+    </div>
+    <div class="it kraft flutter" data-k=".6" style="--fo:40% 0">
+      <div class="tape"></div>
+      <p>Boring weekend, birthday party panic, team-bonding emergency, rainy-day rescue. We always play with you.</p>
+    </div>
+    <div class="it cleartape"></div>
+    <div class="it flag flutter" data-k=".9"><div class="tape clear"></div><em>GO!</em></div>
+    <figure class="it print sign flutter" data-k="1" data-sfx="token"><div class="tape"></div><img src="assets/img/sign.jpg" alt="The Ksquare FunHub sign inside the venue" loading="lazy"><figcaption>see you inside!</figcaption></figure>
+    <figure class="it print pl flutter wave" data-k="1.2" data-sfx="gunking"><div class="tape clear"></div><img src="assets/img/player-action-2.jpg" alt="A player taking aim on the VR Gun King" loading="lazy"><figcaption>new high score?</figcaption></figure>
+    <p class="note">we built it for everyday fun. not just gamers — real life.</p>
+  </section>
+
+  <!-- 3. GAMES -->
+  <section class="games orange paper arc" id="games">
+    <svg class="ribbon" id="ribbon" viewBox="0 0 1440 500" aria-hidden="true"><defs><linearGradient id="ribbonFade" gradientUnits="userSpaceOnUse" x1="0" y1="250" x2="0" y2="315"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="ribbonMask" maskUnits="userSpaceOnUse" x="-400" y="0" width="2400" height="500"><rect x="-400" y="0" width="2400" height="500" fill="url(#ribbonFade)"/></mask><pattern id="ribbonPaper" patternUnits="userSpaceOnUse" width="1350" height="1350"><image href="assets/crumple.jpg" width="1350" height="1350"/></pattern><filter id="ribbonShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity=".22"/></filter></defs>
+      <g mask="url(#ribbonMask)"><path d="M -400 300 C -100 330, 180 330, 520 270 S 1000 90, 1300 110 S 1700 170, 1900 150 L 1900 500 L -400 500 Z" fill="#ff7e00"/>
+      <path d="M -400 300 C -100 330, 180 330, 520 270 S 1000 90, 1300 110 S 1700 170, 1900 150 L 1900 500 L -400 500 Z" fill="url(#ribbonPaper)" style="mix-blend-mode:soft-light" opacity=".72"/></g>
+      <path id="ribbonPath" d="M -400 300 C -100 330, 180 330, 520 270 S 1000 90, 1300 110 S 1700 170, 1900 150" fill="none" stroke="#b6fe00" stroke-width="150" filter="url(#ribbonShadow)"/>
+      <path d="M -400 300 C -100 330, 180 330, 520 270 S 1000 90, 1300 110 S 1700 170, 1900 150" fill="none" stroke="url(#ribbonPaper)" stroke-width="150" style="mix-blend-mode:soft-light" opacity=".72"/>
+      <text font-size="112" fill="#013900" dominant-baseline="central"><textPath href="#ribbonPath" id="ribbonText"></textPath></text>
+      <text id="ribbonMeasure" font-size="112" visibility="hidden"></text>
+    </svg>
+
+    <div class="g-stage">
+      <span class="tag yel">Meet the one who plays</span>
+      <div class="h g-the">The</div>
+      <div class="g-hero" id="gHero" data-sfx="fantasy" data-sfx-scroll="fantasy"><div class="cut" id="gCut"></div><i class="badge g-sticker" id="gBadge"></i></div>
+      <div class="h g-word wonk" id="gWord"></div>
+      <a class="explore" href="#contact" data-blip><b>EXPLORE</b><i>↗</i></a>
+      <div class="pcard photo g-p1 flutter" data-k=".7"><div class="tape"></div><img id="gP1" alt="" loading="lazy"></div>
+      <div class="pcard photo g-p2 flutter" data-k=".7"><div class="tape"></div><img id="gP2" alt="" loading="lazy"></div>
+    </div>
+    <aside class="g-side">
+      <div class="g-tags" id="gTags"></div>
+      <p id="gDesc"></p>
+    </aside>
+    <div class="g-roll"><span class="hand">roll it!</span><div id="gPicker" style="display:contents"></div></div>
+  </section>
+
+  <!-- 3b. BEYOND THE GAMES: toy shop, restaurant, parties, VR (copy is placeholder — edit freely) -->
+  <section class="more forest paper arc" id="more">
+    <div class="more-head rv">
+      <span class="tag lime">Beyond the games</span>
+      <h2 class="h">There's more<br>under <em>one roof.</em></h2>
+    </div>
+    <div class="wall">
+      <article class="poster flutter" data-k=".8" data-sfx="toy" style="--pbg:#fcd805;--pin:#4a2a5c;--acc:#e2483f;--dot:rgba(226,72,63,.35);--rot:-4deg">
+        <div class="tape"></div><span class="p-burst">Prizes<br>too!</span>
+        <span class="p-kicker">Take the fun home</span>
+        <h3 class="h p-title">Toy<br>Shop</h3>
+        <div class="p-art"><svg viewBox="0 0 220 205" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+            <g fill="#fff"><path d="M28 30l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/><path d="M196 64l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M186 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+            <g stroke="#16110a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+              <g transform="rotate(-10 34 168)"><rect x="14" y="148" width="40" height="40" rx="6" fill="#5157d4"/><text x="34" y="179" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="30" fill="#fff" stroke="none">K</text></g>
+              <circle cx="192" cy="178" r="22" fill="#ff7e00"/><path d="M171 170q21 12 42 0M171 188q21-12 42 0" fill="none" stroke-width="3"/>
+              <circle cx="72" cy="50" r="20" fill="#b9692c"/><circle cx="148" cy="50" r="20" fill="#b9692c"/>
+              <circle cx="72" cy="50" r="9" fill="#f0b77d"/><circle cx="148" cy="50" r="9" fill="#f0b77d"/>
+              <ellipse cx="64" cy="150" rx="14" ry="24" transform="rotate(32 64 150)" fill="#b9692c"/>
+              <ellipse cx="156" cy="150" rx="14" ry="24" transform="rotate(-32 156 150)" fill="#b9692c"/>
+              <ellipse cx="110" cy="158" rx="46" ry="38" fill="#c9783a"/>
+              <ellipse cx="110" cy="166" rx="25" ry="20" fill="#f0b77d"/>
+              <ellipse cx="84" cy="193" rx="17" ry="10" fill="#b9692c"/><ellipse cx="136" cy="193" rx="17" ry="10" fill="#b9692c"/>
+              <circle cx="110" cy="86" r="45" fill="#c9783a"/>
+              <ellipse cx="110" cy="104" rx="20" ry="14" fill="#f0b77d"/>
+              <path d="M110 129L90 119V139ZM110 129L130 119V139Z" fill="#e2483f"/><circle cx="110" cy="129" r="5" fill="#e2483f"/>
+            </g>
+            <g fill="#16110a"><circle cx="93" cy="81" r="5.5"/><circle cx="127" cy="81" r="5.5"/><ellipse cx="110" cy="98" rx="7" ry="5"/></g>
+            <circle cx="95" cy="79" r="1.8" fill="#fff"/><circle cx="129" cy="79" r="1.8" fill="#fff"/>
+            <path d="M110 103v5m0 0q-7 6-12 1m12-1q7 6 12 1" fill="none" stroke="#16110a" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="86" cy="100" r="6" fill="#e2483f" opacity=".35"/><circle cx="134" cy="100" r="6" fill="#e2483f" opacity=".35"/>
+          </svg></div>
+        <p class="p-sub">Plushies, toy robots, puzzles and surprises for every age.</p>
+        <div class="p-foot"><img src="assets/logo-mark.png" alt=""><span>Ksquare FunHub</span></div>
+      </article>
+      <article class="poster flutter" data-k=".8" data-sfx="food" style="--pbg:#e2483f;--pin:#fff6e9;--acc:#fcd805;--dot:rgba(0,0,0,.2);--rot:3deg">
+        <div class="tape clear"></div><span class="p-burst">Hot &amp;<br>fresh</span>
+        <span class="p-kicker">Our restaurant</span>
+        <h3 class="h p-title">Food &amp;<br>Drinks</h3>
+        <div class="p-art"><svg viewBox="0 0 220 205" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+            <g fill="none" stroke="#fff6e9" stroke-width="4" stroke-linecap="round" opacity=".75"><path d="M56 44q-8-9 0-18t0-18"/><path d="M80 40q-8-9 0-18t0-18"/><path d="M104 44q-8-9 0-18t0-18"/></g>
+            <g stroke="#16110a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M150 74H198L189 198H159Z" fill="#fff6e9"/>
+              <path d="M153 104H195M155 134H193M157 164H191" stroke="#4a2a5c" stroke-width="9"/>
+              <path d="M150 74H198L189 198H159Z" fill="none"/>
+              <rect x="143" y="62" width="62" height="15" rx="7" fill="#fcd805"/>
+              <path d="M178 64L190 18H206" fill="none" stroke-width="9"/>
+              <rect x="18" y="164" width="124" height="30" rx="12" fill="#f2a93b"/>
+              <rect x="12" y="138" width="136" height="28" rx="14" fill="#6b3a1e"/>
+              <path d="M14 132H146L136 150L122 136L106 154L90 136L74 152L58 136L42 150Z" fill="#fcd805"/>
+              <path d="M10 124q10-12 20 0t20 0t20 0t20 0t20 0t20 0t20 0v10H10Z" fill="#6cb33f"/>
+              <path d="M14 122Q14 54 80 54Q146 54 146 122Z" fill="#f2a93b"/>
+            </g>
+            <path d="M178 64L190 18H206" fill="none" stroke="#b6fe00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <g fill="#fff6e9"><ellipse cx="60" cy="84" rx="5" ry="3" transform="rotate(-20 60 84)"/><ellipse cx="84" cy="72" rx="5" ry="3"/><ellipse cx="106" cy="86" rx="5" ry="3" transform="rotate(25 106 86)"/><ellipse cx="78" cy="100" rx="5" ry="3"/><ellipse cx="120" cy="104" rx="5" ry="3" transform="rotate(-15 120 104)"/><ellipse cx="44" cy="104" rx="5" ry="3" transform="rotate(20 44 104)"/></g>
+          </svg></div>
+        <p class="p-sub">Refuel between rounds with hot meals, snacks and cold drinks.</p>
+        <div class="p-foot"><img src="assets/logo-mark.png" alt=""><span>Ksquare FunHub</span></div>
+      </article>
+      <article class="poster flutter" data-k=".8" data-sfx="party" style="--pbg:#5157d4;--pin:#fff6e9;--acc:#b6fe00;--dot:rgba(255,255,255,.18);--rot:-2deg">
+        <div class="tape"></div><span class="p-burst">Book<br>now</span>
+        <span class="p-kicker">Birthdays &amp; more</span>
+        <h3 class="h p-title">Party<br>Time</h3>
+        <div class="p-art"><svg viewBox="0 0 220 205" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+            <g><rect x="20" y="40" width="10" height="5" rx="2" fill="#b6fe00" transform="rotate(30 25 42)"/><rect x="186" y="60" width="10" height="5" rx="2" fill="#fcd805" transform="rotate(-25 191 62)"/><rect x="36" y="88" width="9" height="5" rx="2" fill="#ff8db4" transform="rotate(60 40 90)"/><rect x="176" y="104" width="9" height="5" rx="2" fill="#ff7e00" transform="rotate(15 180 106)"/><circle cx="196" cy="30" r="4" fill="#fff6e9"/><circle cx="14" cy="120" r="4" fill="#fcd805"/></g>
+            <g stroke="#16110a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+              <ellipse cx="110" cy="195" rx="92" ry="9" fill="#fff6e9"/>
+              <rect x="34" y="128" width="152" height="62" rx="10" fill="#ff8db4"/>
+              <path d="M34 140V136A10 10 0 0 1 44 126H176A10 10 0 0 1 186 136V140Q178 156 170 140T154 140T138 140T122 140T106 140T90 140T74 140T58 140T42 140Q38 148 34 140Z" fill="#fff6e9"/>
+              <rect x="62" y="84" width="96" height="46" rx="8" fill="#b6fe00"/>
+              <path d="M62 94V92A8 8 0 0 1 70 84H150A8 8 0 0 1 158 92V94Q152 106 146 94T134 94T122 94T110 94T98 94T86 94T74 94Q68 102 62 94Z" fill="#fff6e9"/>
+              <rect x="84" y="52" width="10" height="34" rx="3" fill="#5157d4"/><rect x="105" y="46" width="10" height="40" rx="3" fill="#ff7e00"/><rect x="126" y="52" width="10" height="34" rx="3" fill="#e2483f"/>
+              <path d="M89 32q-9 10 0 15q9-5 0-15Z" fill="#fcd805"/><path d="M110 26q-9 10 0 15q9-5 0-15Z" fill="#fcd805"/><path d="M131 32q-9 10 0 15q9-5 0-15Z" fill="#fcd805"/>
+            </g>
+            <g><rect x="60" y="160" width="10" height="4" rx="2" fill="#5157d4" transform="rotate(30 65 162)"/><rect x="96" y="170" width="10" height="4" rx="2" fill="#fcd805" transform="rotate(-20 101 172)"/><rect x="134" y="158" width="10" height="4" rx="2" fill="#16110a" transform="rotate(45 139 160)"/><rect x="160" y="172" width="10" height="4" rx="2" fill="#b6fe00" transform="rotate(-35 165 174)"/><rect x="84" y="110" width="9" height="4" rx="2" fill="#e2483f" transform="rotate(25 88 112)"/><rect x="122" y="114" width="9" height="4" rx="2" fill="#5157d4" transform="rotate(-30 126 116)"/></g>
+          </svg></div>
+        <p class="p-sub">Bring the crew. We'll handle the games, the food and the fun.</p>
+        <div class="p-foot"><img src="assets/logo-mark.png" alt=""><span>Ksquare FunHub</span></div>
+      </article>
+      <article class="poster flutter" data-k=".8" data-sfx="pod" style="--pbg:#ff7e00;--pin:#013900;--acc:#b6fe00;--dot:rgba(1,57,0,.22);--rot:5deg">
+        <div class="tape clear"></div><span class="p-burst">4 big<br>rides</span>
+        <span class="p-kicker">Step inside the game</span>
+        <h3 class="h p-title">VR<br>Zone</h3>
+        <div class="p-art"><div class="cut"><img src="assets/img/space-pod.jpg" alt="The two-seat VR space pod" loading="lazy" style="-webkit-mask-image:url(assets/img/space-pod-mask.png);mask-image:url(assets/img/space-pod-mask.png)"></div></div>
+        <p class="p-sub">Mech battles, space pods, VR shoot-outs and the Fantasy Ride.</p>
+        <div class="p-foot"><img src="assets/logo-mark.png" alt=""><span>Ksquare FunHub</span></div>
+      </article>
+      <p class="note">grab a bite, pick a toy, then play again.</p>
+    </div>
+  </section>
+
+  <!-- 4. WHY WE EXIST -->
+  <section class="why lime paper arc" id="why">
+    <div class="why-head rv">
+      <span class="tag dark">Why we exist</span>
+      <h2 class="h">We're here<br>for the everyday<br>thrills.</h2>
+    </div>
+
+    <div class="hs" id="hs">
+      <div class="hs-sticky">
+        <div class="hs-track" id="hsTrack">
+          <div class="panel">
+            <svg class="idx" viewBox="0 0 44 48" fill="none" stroke="#013900" stroke-width="1.6"><ellipse cx="19" cy="24" rx="15" ry="19"/><path d="M19 5c12 0 19 8 19 19s-7 19-19 19"/><path d="M33 12h4M36 18h3M36 30h3M33 36h4"/><text x="19" y="31" text-anchor="middle" fill="#013900" stroke="none" font-family="Barlow Condensed" font-weight="800" font-size="22">1</text></svg>
+            <div class="big h">To</div>
+            <div class="pcard photo flutter" data-k=".6" data-sfx="gunking" data-sfx-scroll="gunking" style="--rot:-5deg;--op:70% 45%"><div class="tape"></div><img src="assets/img/player-action.jpg" alt="A player locked in on the VR Gun King" loading="lazy"></div>
+            <div class="big h">Play</div>
+            <i class="badge" data-b="gunking" style="left:62%;top:58%;rotate:-8deg"></i>
+            <i class="badge" data-b="fantasy" style="left:84%;top:6%;rotate:6deg"></i>
+            <p class="note" style="left:7%;bottom:13%">every legend starts with one coin.</p>
+          </div>
+          <svg class="arrow" viewBox="0 0 300 200" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 40C90 30 190 70 250 160"/><path d="M215 150l35 10 2-38"/></svg>
+          <div class="panel">
+            <svg class="idx" viewBox="0 0 44 48" fill="none" stroke="#013900" stroke-width="1.6"><ellipse cx="19" cy="24" rx="15" ry="19"/><path d="M19 5c12 0 19 8 19 19s-7 19-19 19"/><path d="M33 12h4M36 18h3M36 30h3M33 36h4"/><text x="19" y="31" text-anchor="middle" fill="#013900" stroke="none" font-family="Barlow Condensed" font-weight="800" font-size="22">2</text></svg>
+            <div class="big h">To</div>
+            <div class="pcard photo flutter" data-k=".6" data-sfx="pod" data-sfx-scroll="pod" style="--rot:7deg;--op:42% 55%"><div class="tape"></div><img src="assets/img/space-pod-mural.jpg" alt="The two-seat VR space pod in front of the racing mural" loading="lazy"></div>
+            <div class="big h">Race</div>
+            <i class="badge" data-b="pod" style="left:20%;top:62%;rotate:-6deg"></i>
+            <i class="badge" data-b="token" style="left:80%;top:4%;rotate:10deg"></i>
+            <p class="note" style="left:42%;top:10%">the rivalry that outlasts the ride home.</p>
+          </div>
+          <svg class="arrow" viewBox="0 0 300 200" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 170C100 160 170 120 240 40"/><path d="M200 45l42-8 4 40"/></svg>
+          <div class="panel">
+            <svg class="idx" viewBox="0 0 44 48" fill="none" stroke="#013900" stroke-width="1.6"><ellipse cx="19" cy="24" rx="15" ry="19"/><path d="M19 5c12 0 19 8 19 19s-7 19-19 19"/><path d="M33 12h4M36 18h3M36 30h3M33 36h4"/><text x="19" y="31" text-anchor="middle" fill="#013900" stroke="none" font-family="Barlow Condensed" font-weight="800" font-size="22">3</text></svg>
+            <div class="big h">To</div>
+            <div class="pcard photo flutter" data-k=".6" data-sfx="mech" data-sfx-scroll="mech" style="--rot:-8deg;--op:50% 35%"><div class="tape"></div><img src="assets/img/mech-mural.jpg" alt="The ride-on battle mech" loading="lazy"></div>
+            <div class="big h">Win</div>
+            <i class="badge" data-b="mech" style="left:44%;top:56%;rotate:-10deg"></i>
+            <i class="badge" data-b="gunking" style="left:74%;top:2%;rotate:8deg"></i>
+            <p class="note" style="left:8%;bottom:12%">tickets, prizes and bragging rights.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <figure class="band rv" id="band" data-sfx="gunking" data-sfx-scroll="gunking"><img src="assets/img/player-action.jpg" alt="A player aiming a VR blaster at the VR Gun King" loading="lazy" id="bandImg"><span class="tag dark">Real players. Real thrills.</span><figcaption class="note">this could be you this weekend.</figcaption></figure>
+
+    <div class="cta" id="contact">
+      <div class="pcard photo c1 flutter" data-k=".8" data-sfx="gunking" style="--op:50% 40%"><div class="tape"></div><img src="assets/img/gun-king-screen.jpg" alt="The VR Gun King game screen" loading="lazy"></div>
+      <div class="pcard photo c2 flutter" data-k=".8" data-sfx="fantasy" style="--op:50% 55%"><div class="tape"></div><img src="assets/img/fantasy-ride-neon.jpg" alt="The VR Fantasy Ride glowing in the dark" loading="lazy"></div>
+      <p class="kicker">For everyone who loves to play.</p>
+      <h2 class="h wonk" id="ctaTitle">Let's make it fun!</h2>
+      <a class="cta-btn" href="mailto:hello@ksquarefunhub.com" data-blip><span class="disc">→</span>Book a visit</a>
+    </div>
+  </section>
+</main>
+
+<!-- 5. FOOTER -->
+<footer class="forest paper">
+  <ul class="f-nav">
+    <li><a href="#games">Our Games</a></li>
+    <li><a href="#why">About</a></li>
+    <li><a href="#more">Eat &amp; Shop</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <img class="f-mark" src="assets/logo-mark.png" alt="Ksquare FunHub">
+  <div class="h f-word wonk" id="footTitle"><div>Play</div><div>with you</div></div>
+  <a class="soc ig" href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a>
+  <a class="soc fb" href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v8h4v-8h3l.5-4h-3.5V8.8c0-.5.3-.8.5-.8z"/></svg></a>
+  <a class="soc tt" href="#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c.3 2.3 1.8 3.9 4 4.1v3.4c-1.5 0-2.8-.4-4-1.2v6.2c0 3.3-2.6 5.5-5.6 5.5S5.5 18.6 5.5 15.4c0-3.3 2.9-5.8 6.3-5.3v3.5c-1.6-.4-2.9.6-2.9 1.9 0 1.1.9 2 2 2 1.2 0 2.1-.9 2.1-2.3V3h3.5z"/></svg></a>
+  <div class="f-badges" id="fBadges"></div>
+  <div class="copy">Copyright © <span id="yr"></span>. Ksquare FunHub</div>
+</footer>
+
+<script>
+/* ---------- Game data ---------- */
+/* Each machine: badge colours/text, the cut-out (assets/img/<cut>.jpg + <cut>-mask.png) and two venue photos.
+   Copy is placeholder — edit freely. */
+const GAMES = {
+  fantasy: {outer:'#1f5fd8',inner:'#8cc4ff',ink:'#16110a',t1:'Fantasy',t2:'Ride',cap:'VR motion',line:'Perfect for two riders & big screams!',
+            word:'Dreamer',tags:['Two seats','VR motion','Thrill rides'],
+            desc:'Strap in side by side, drop the headset and let the ride throw you through coasters, canyons and outer space.',
+            cut:'fantasy-ride',alt:'VR Fantasy Ride two-seat motion simulator',photos:['fantasy-ride-room','fantasy-ride-neon']},
+  mech:    {outer:'#5157d4',inner:'#b3aff7',ink:'#16110a',t1:'Mech',t2:'Warrior',cap:'Ride-on robot',line:'Perfect for giant-robot battles!',
+            word:'Titan',tags:['Ride-on robot','Battle mode','Big thrills'],
+            desc:'Climb into the cockpit of a full-size battle mech. Lights, motion and a whole lot of attitude.',
+            cut:'mech',alt:'Ride-on battle mech robot',photos:['mech-mural','mech-guns']},
+  pod:     {outer:'#c63c2a',inner:'#f6a389',ink:'#16110a',t1:'Space',t2:'Pod',cap:'Motion pod',line:'Perfect for space runs & race tracks!',
+            word:'Explorer',tags:['Two seats','Motion pod','Space & racing'],
+            desc:'A twin-seat motion pod built for space missions and high-speed race tracks. Bring a friend and hold on.',
+            cut:'space-pod',alt:'Two-seat VR space pod motion simulator',photos:['space-pod-front','space-pod-mural']},
+  gunking: {outer:'#4aa61f',inner:'#d4f53a',ink:'#16110a',t1:'VR Gun',t2:'King',cap:'VR shooting',line:'Perfect for steady hands & sharp eyes!',
+            word:'Sharpshooter',tags:['VR shooting','Missions','Solo play'],
+            desc:'Grab the blaster, drop the visor and clear wave after wave in a full VR shoot-out.',
+            cut:'gun-king',alt:'VR Gun King shooting simulator',photos:['gun-king-player','gun-king-screen']},
+  token:   {outer:'#e9c400',inner:'#fff27a',ink:'#16110a',t1:'Fun',t2:'Token',cap:'Play more',line:'Good for one game of anything you like!'}
+};
+function cutImg(k){
+  const g=GAMES[k], b='assets/img/'+g.cut;
+  return `<img src="${b}.jpg" alt="${g.alt}" style="-webkit-mask-image:url(${b}-mask.png);mask-image:url(${b}-mask.png)">`;
+}
+
+/* ---------- Round label generator ---------- */
+let bid = 0;
+function badgeSVG(k){
+  const g = GAMES[k], id = 'bd' + (++bid);
+  const bars = Array.from({length:22},(_,i)=>`<rect x="${78+i*2.05}" y="139" width="${[1,.6,1.4,.6,1][i%5]}" height="12" fill="#111"/>`).join('');
+  return `<svg viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <path id="${id}t" d="M 34 100 A 66 66 0 0 1 166 100"/>
+      <path id="${id}b" d="M 40 100 A 60 60 0 0 0 160 100"/>
+      <path id="${id}c" d="M 8 100 A 92 92 0 0 0 192 100"/>
+    </defs>
+    <circle cx="100" cy="100" r="99" fill="${g.outer}"/>
+    <circle cx="100" cy="100" r="76" fill="${g.inner}"/>
+    <path d="M80 41c6-12 34-12 40 0c-3 6-11 7-20 6c-9 1-17 0-20-6z" fill="${g.outer}" opacity=".9"/>
+    <text font-size="8.6" fill="${g.ink}" letter-spacing=".4"><textPath href="#${id}t" startOffset="50%" text-anchor="middle">Made for fun &#160;•&#160; Ksquare FunHub &#160;•&#160; All ages</textPath></text>
+    <image href="assets/logo-mark.png" x="81" y="49" width="38" height="28"/>
+    <text x="100" y="105" text-anchor="middle" font-size="${g.t1.length>7?26:30}" fill="${g.ink}">${g.t1}</text>
+    <text x="100" y="131" text-anchor="middle" font-size="${g.t2.length>7?24:30}" fill="${g.ink}">${g.t2}</text>
+    <rect x="75" y="136" width="50" height="18" fill="#fff"/>${bars}
+    <text font-size="6.6" fill="${g.ink}" style="font-family:'Inter Tight';text-transform:none;font-weight:600"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">${g.line}</textPath></text>
+    <text font-size="15" fill="#fff" letter-spacing=".5"><textPath href="#${id}c" startOffset="50%" text-anchor="middle">${g.cap}</textPath></text>
+  </svg>`;
+}
+function fillBadges(root=document){ root.querySelectorAll('[data-b]').forEach(el=>{
+  const target = el.classList.contains('badge') ? el : el.querySelector('.badge');
+  if(target && !target.innerHTML) target.innerHTML = badgeSVG(el.dataset.b);
+});}
+fillBadges();
+
+/* ---------- Wonky letters ---------- */
+const R=[-6,4,-3,7,-5,3,-3,5,-2,6,-4,8], Y=[4,-3,6,-5,2,-6,5,-2,7,-4,3,-1], S=[1,1.04,.97,1.03,1,1.05,.96,1.02];
+function wonk(el, mode){
+  let i=0;
+  const walk = node => [...node.childNodes].forEach(n=>{
+    if(n.nodeType===3){
+      const frag=document.createDocumentFragment();
+      [...n.textContent].forEach(ch=>{
+        if(ch===' '){frag.append(' ');return;}
+        const s=document.createElement('span'); s.className='l'; s.textContent=ch;
+        s.style.setProperty('--r',R[i%R.length]+'deg'); s.style.setProperty('--y',Y[i%Y.length]+'%');
+        s.style.setProperty('--s',S[i%S.length]); s.style.setProperty('--d',(i*.05)+'s'); s.dataset.i=i++;
+        frag.append(s);
+      });
+      n.replaceWith(frag);
+    } else walk(n);
+  });
+  walk(el);
+  if(mode==='arc'){ // letters follow a smile, like "CREATIVE" on the reference
+    const ls=[...el.querySelectorAll('.l')], n=ls.length, mid=(n-1)/2;
+    ls.forEach((s,j)=>{const t=(j-mid)/(mid||1); s.style.setProperty('--y',(-(1-t*t)*-10)+'%'); s.style.setProperty('--r',(t*-7)+'deg'); s.style.setProperty('--s',1);});
+  }
+}
+wonk(heroTitle); wonk(ctaTitle); wonk(footTitle);
+// hero letters arrive in a random order, like the reference
+heroTitle.querySelectorAll('.l').forEach(l=>l.style.setProperty('--d',(Math.random()*.55).toFixed(2)+'s'));
+// small labels flicker in letter by letter
+function charSplit(el,spread,base){ const walk=n=>[...n.childNodes].forEach(c=>{ if(c.nodeType===3){ const f=document.createDocumentFragment();
+  [...c.textContent].forEach(ch=>{ if(/\s/.test(ch)){f.append(ch);return;} const sp=document.createElement('span'); sp.className='tc'; sp.textContent=ch; sp.style.setProperty('--d',(base+Math.random()*spread).toFixed(2)+'s'); f.append(sp); }); c.replaceWith(f); } else walk(c); });
+  walk(el); el.classList.add('typein'); }
+document.querySelectorAll('.hero-top .h').forEach(h=>charSplit(h,.45,.1));
+
+/* ---------- Games picker (the four real machines) ---------- */
+const order=['fantasy','mech','pod','gunking'];
+order.forEach(k=>{const b=document.createElement('button');b.className='badge';b.innerHTML=badgeSVG(k);b.setAttribute('aria-label',GAMES[k].t1+' '+GAMES[k].t2);b.dataset.sfx=k;b.onclick=()=>{sfx(k,true);showGame(k);};gPicker.append(b);});
+// warm the cache so switching machines is instant
+order.forEach(k=>{['.jpg','-mask.png'].forEach(x=>{const i=new Image();i.src='assets/img/'+GAMES[k].cut+x;}); GAMES[k].photos.forEach(p=>{const i=new Image();i.src='assets/img/'+p+'.jpg';});});
+function showGame(k){
+  const g=GAMES[k];
+  gCut.innerHTML=cutImg(k); gCut.classList.remove('swap'); void gCut.offsetWidth; gCut.classList.add('swap');
+  gBadge.innerHTML=badgeSVG(k); gHero.dataset.sfx=k; gHero.dataset.sfxScroll=k; gP1.parentNode.dataset.sfx=k; gP2.parentNode.dataset.sfx=k;
+  gWord.textContent=g.word; gWord.style.setProperty('--n',g.word.length); wonk(gWord,'arc'); gWord.classList.remove('in'); requestAnimationFrame(()=>requestAnimationFrame(()=>gWord.classList.add('in')));
+  gTags.innerHTML=g.tags.map(t=>`<span class="tag yel">${t}</span>`).join('');
+  gDesc.textContent=g.desc;
+  gP1.src='assets/img/'+g.photos[0]+'.jpg'; gP1.alt=g.alt+' at Ksquare FunHub';
+  gP2.src='assets/img/'+g.photos[1]+'.jpg'; gP2.alt=g.alt+', another angle';
+  [...gPicker.children].forEach((b,i)=>b.classList.toggle('on',order[i]===k));
+}
+showGame('fantasy');
+
+/* ---------- Footer badges ---------- */
+['gunking','pod','fantasy','mech'].forEach((k,i)=>{const b=document.createElement('i');b.className='badge';b.dataset.sfx=k;b.style.rotate=[-12,6,-90,4][i]+'deg';b.innerHTML=badgeSVG(k);fBadges.append(b);});
+yr.textContent=new Date().getFullYear();
+
+/* ---------- Ribbon marquee (text flows along the wave) ---------- */
+const PHRASE='When life gets serious, something has to play    ';
+ribbonText.textContent=PHRASE.repeat(4); ribbonMeasure.textContent=PHRASE;
+let period=2400, rOff=0, lastY=scrollY;
+document.fonts.ready.then(()=>{ period=ribbonMeasure.getComputedTextLength()||period; layoutHS(); });
+
+/* ---------- Horizontal "TO PLAY / RACE / WIN" rows ---------- */
+function layoutHS(){ hs.style.height=(hsTrack.scrollWidth - innerWidth + innerHeight)+'px'; }
+addEventListener('resize',layoutHS); layoutHS();
+
+/* ---------- Scroll-linked motion ---------- */
+/* paper in the breeze */
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(calm) document.querySelectorAll('.wave').forEach(el=>el.classList.remove('wave'));
+const waveMap=document.getElementById('paperWaveMap');
+const papers=calm?[]:[...document.querySelectorAll('.flutter')].map((el,i)=>({el,ph:i*1.9+.5,k:+(el.dataset.k||1)}));
+const pio=new IntersectionObserver(es=>es.forEach(e=>{e.target._vis=e.isIntersecting;}));
+papers.forEach(p=>pio.observe(p.el));
+let wind=0;
+
+function frame(){
+  const y=scrollY, v=y-lastY; lastY=y;
+  // ribbon: constant drift, sped up by scroll velocity
+  rOff=(rOff + 1.6 + Math.abs(v)*0.6) % period;
+  ribbonText.setAttribute('startOffset', (-rOff)+'');
+  // hero ride sinks and grows slightly as you scroll past it
+  if(y < innerHeight*1.6) heroRide.style.transform=`translate3d(0,${y*0.12}px,0) scale(${1+y*0.00018}) rotate(${Math.sin(y/260)*1.5}deg)`;
+  // photo band: slow parallax + zoom
+  const bb=band.getBoundingClientRect();
+  if(bb.bottom>0 && bb.top<innerHeight){ const t=(bb.top+bb.height/2-innerHeight/2)/innerHeight; bandImg.style.setProperty('--py',(t*-60)+'px'); bandImg.style.setProperty('--pz',(1.12-Math.abs(t)*0.08).toFixed(3)); }
+  // pinned horizontal track
+  const r=hs.getBoundingClientRect(), max=hsTrack.scrollWidth-innerWidth;
+  const p=Math.min(max,Math.max(0,-r.top));
+  hsTrack.style.transform=`translate3d(${-p}px,0,0)`;
+  hsTrack.querySelectorAll('.panel .badge').forEach((b,i)=>b.style.transform=`rotate(${p*(i%2?0.05:-0.04)}deg)`);
+  // paper sways gently; scrolling fast is a gust of wind
+  wind+=(Math.min(1,Math.abs(v)/30)-wind)*0.05;
+  if(papers.length){ const t=performance.now()/1000;
+    for(const q of papers){ if(!q.el._vis) continue; const a=(1+wind*4)*q.k;
+      const rx=(Math.sin(t*1.7+q.ph)*2.4+Math.sin(t*3.3+q.ph*2.1)*.7)*a, ry=Math.sin(t*1.15+q.ph*1.4)*1.7*a, sk=Math.sin(t*2.1+q.ph*.7)*.6*a;
+      q.el.style.transform=`perspective(1100px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) skewX(${sk.toFixed(2)}deg)`;
+      q.el.style.setProperty('--sh',Math.max(0,-rx*.025).toFixed(3)); q.el.style.setProperty('--sd',Math.max(0,rx*.03).toFixed(3)); }
+    waveMap.setAttribute('scale',(6+wind*18).toFixed(1)); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- Reveals ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.2});
+document.querySelectorAll('.rv,#ctaTitle,#footTitle').forEach(el=>io.observe(el));
+
+/* ---------- PULL ME drawer ---------- */
+const body=document.body;
+function setNav(open){ body.style.setProperty('--dh',drawer.offsetHeight+'px'); body.classList.toggle('nav-open',open); pull.textContent=open?'PUSH UP':'PULL ME'; pull.setAttribute('aria-expanded',open); }
+let py=null, moved=false;
+pull.addEventListener('pointerdown',e=>{py=e.clientY;moved=false;pull.setPointerCapture(e.pointerId);});
+pull.addEventListener('pointermove',e=>{ if(py===null) return; const d=e.clientY-py; if(Math.abs(d)>30 && !moved){moved=true; setNav(d>0);} });
+pull.addEventListener('pointerup',()=>{ if(!moved) setNav(!body.classList.contains('nav-open')); py=null; });
+pull.addEventListener('click',e=>{ if(e.detail===0) setNav(!body.classList.contains('nav-open')); });
+scrim.onclick=()=>setNav(false);
+drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setNav(false)));
+addEventListener('keydown',e=>{if(e.key==='Escape')setNav(false);});
+
+/* ---------- Game sounds ----------
+   Every sound is synthesised live with the Web Audio API (no audio files).
+   Browsers only allow audio after the visitor clicks, taps or presses a key,
+   so sounds switch on with the first interaction; the toggle bottom-right mutes them. */
+const SFX=(()=>{
+  let ac=null, out=null, nb=null;
+  function init(){ if(ac) return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    ac=new AC(); const comp=ac.createDynamicsCompressor(); out=ac.createGain(); out.gain.value=.5; out.connect(comp); comp.connect(ac.destination);
+    nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate); const d=nb.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+  function env(g,t,a,peak,dur){ g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+a); g.gain.exponentialRampToValueAtTime(.0001,t+a+dur); }
+  function tone(type,f0,f1,t,dur,peak){ const o=ac.createOscillator(), g=ac.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t);
+    if(f1) o.frequency.exponentialRampToValueAtTime(f1,t+dur); env(g,t,.006,peak,dur); o.connect(g); g.connect(out); o.start(t); o.stop(t+dur+.05); }
+  function hiss(t,dur,peak,type,f0,f1,q){ const s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain(); s.buffer=nb; f.type=type; f.Q.value=q||1;
+    f.frequency.setValueAtTime(f0,t); if(f1) f.frequency.exponentialRampToValueAtTime(f1,t+dur); env(g,t,.006,peak,dur);
+    s.connect(f); f.connect(g); g.connect(out); s.start(t,Math.random()*.6); s.stop(t+dur+.05); }
+  const lib={
+    // VR Gun King: three blaster shots, then a reload click
+    gunking(t){ for(let i=0;i<3;i++){ const s=t+i*.17; tone('square',1700,160,s,.15,.18); tone('sawtooth',850,90,s,.13,.1); hiss(s,.07,.3,'highpass',2600,900); }
+      hiss(t+.62,.03,.25,'bandpass',3200,0,7); hiss(t+.7,.04,.25,'bandpass',1700,0,7); },
+    // Mech: servo whirr powering up, two heavy stomps, pneumatic hiss
+    mech(t){ const o=ac.createOscillator(), f=ac.createBiquadFilter(), g=ac.createGain(), l=ac.createOscillator(), lg=ac.createGain();
+      o.type='sawtooth'; o.frequency.setValueAtTime(70,t); o.frequency.exponentialRampToValueAtTime(230,t+.45); l.frequency.value=26; lg.gain.value=16; l.connect(lg); lg.connect(o.frequency);
+      f.type='lowpass'; f.frequency.value=850; env(g,t,.05,.2,.5); o.connect(f); f.connect(g); g.connect(out); o.start(t); l.start(t); o.stop(t+.62); l.stop(t+.62);
+      [.55,.95].forEach(d=>{ tone('sine',100,30,t+d,.38,.9); hiss(t+d,.2,.35,'lowpass',420,70); });
+      hiss(t+1.25,.45,.14,'highpass',3200,6500); },
+    // Space Pod: warbling sci-fi launch, rushing whoosh, arrival ping
+    pod(t){ const o=ac.createOscillator(), g=ac.createGain(), m=ac.createOscillator(), mg=ac.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(170,t); o.frequency.exponentialRampToValueAtTime(1500,t+.9); m.frequency.setValueAtTime(6,t); m.frequency.linearRampToValueAtTime(28,t+.9);
+      mg.gain.value=55; m.connect(mg); mg.connect(o.frequency); env(g,t,.04,.2,1); o.connect(g); g.connect(out); o.start(t); m.start(t); o.stop(t+1.1); m.stop(t+1.1);
+      hiss(t+.2,1,.28,'bandpass',300,4200,2); tone('triangle',880,1760,t+1,.25,.1); },
+    // Fantasy Ride: roller-coaster chain-lift clicks, then the drop (whoosh + rumble)
+    fantasy(t){ for(let i=0;i<8;i++) hiss(t+i*.075,.022,.32,'bandpass',2300,0,9);
+      hiss(t+.62,1.1,.42,'bandpass',180,3200,1.3); tone('sine',58,38,t+.58,1,.3); },
+    // Toy shop: two squeaky-toy squeezes and a sparkle
+    toy(t){ [0,.22].forEach(d=>{ const o=ac.createOscillator(), g=ac.createGain(); o.type='triangle'; o.frequency.setValueAtTime(700,t+d);
+        o.frequency.exponentialRampToValueAtTime(1500,t+d+.06); o.frequency.exponentialRampToValueAtTime(900,t+d+.16); env(g,t+d,.01,.24,.16);
+        o.connect(g); g.connect(out); o.start(t+d); o.stop(t+d+.22); hiss(t+d,.12,.08,'bandpass',2500,1800,3); });
+      tone('sine',1320,1980,t+.5,.14,.08); },
+    // Restaurant: counter service bell and a little sizzle
+    food(t){ [[2093,1.3,.22],[2637,1,.1],[4186,.7,.05]].forEach(([f,d,v])=>tone('sine',f,0,t,d,v)); hiss(t+.05,.9,.07,'highpass',5000,7000); },
+    // Parties: party-horn blow-out, then a confetti pop
+    party(t){ const o=ac.createOscillator(), f=ac.createBiquadFilter(), g=ac.createGain(), v=ac.createOscillator(), vg=ac.createGain();
+      o.type='sawtooth'; o.frequency.setValueAtTime(380,t); o.frequency.linearRampToValueAtTime(470,t+.5); v.frequency.value=11; vg.gain.value=14; v.connect(vg); vg.connect(o.frequency);
+      f.type='bandpass'; f.frequency.value=1200; f.Q.value=1.2; env(g,t,.03,.16,.5); o.connect(f); f.connect(g); g.connect(out); o.start(t); v.start(t); o.stop(t+.6); v.stop(t+.6);
+      hiss(t+.62,.12,.4,'bandpass',1800,600,1); for(let i=0;i<5;i++) tone('sine',1500+Math.random()*1500,0,t+.68+i*.05,.12,.05); },
+    // Poster wall: a card riffle as the deck fans out, then a soft thwip as each card lands
+    deal(t){ for(let i=0;i<12;i++) hiss(t+.2+i*.028,.02,.22,'bandpass',2600+Math.random()*1200,0,4);
+      for(let i=0;i<4;i++) hiss(t+1.12+i*.09,.07,.25,'bandpass',900,2600,2); },
+    // Fun token: arcade coin drop
+    token(t){ tone('square',988,0,t,.07,.12); tone('square',1319,0,t+.075,.32,.12); },
+    // tiny UI tick for links and buttons
+    tick(t){ tone('square',660+Math.random()*300,1100,t,.05,.03); }
+  };
+  return { resume(){ init(); if(ac) ac.resume(); }, play(k){ if(ac && lib[k]) lib[k](ac.currentTime+.01); } };
+})();
+
+let soundOn=true, unlocked=false, viaToggle=false, lastAny=0; const lastK={};
+try{ if(localStorage.getItem('ksq-sound')==='off') soundOn=false; }catch(e){}
+function syncSound(){ sound.classList.toggle('on',soundOn); sound.setAttribute('aria-pressed',String(soundOn)); soundHint.classList.toggle('hide',unlocked||!soundOn); }
+syncSound();
+function unlock(e){ if(unlocked) return; if(e && e.target && e.target.closest && e.target.closest('#sound')) viaToggle=true; SFX.resume(); unlocked=true; syncSound(); }
+['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,unlock,{capture:true,passive:true}));
+function sfx(k,force){
+  if(!soundOn||!unlocked||!k) return;
+  const now=performance.now();
+  if(k!=='tick'){ if(!force && (now-(lastK[k]||0)<1400 || now-lastAny<350)) return; lastK[k]=now; lastAny=now; }
+  SFX.play(k);
+}
+sound.onclick=()=>{
+  if(viaToggle){ viaToggle=false; soundOn=true; } else soundOn=!soundOn;   // the first click on the toggle turns sound on, not off
+  try{ localStorage.setItem('ksq-sound',soundOn?'on':'off'); }catch(e){}
+  syncSound(); if(soundOn) sfx('token',true);
+};
+// hovering a machine plays that machine's sound; other links/buttons just tick
+document.addEventListener('pointerover',e=>{
+  const g=e.target.closest('[data-sfx],[data-b]');
+  if(g){ if(!g.contains(e.relatedTarget)) sfx(g.dataset.sfx||g.dataset.b); return; }
+  const t=e.target.closest('a,button,[data-blip]'); if(t && !t.contains(e.relatedTarget)) sfx('tick');
+});
+// scrolling a machine into the middle of the screen plays its sound
+const sio=new IntersectionObserver(es=>es.forEach(e=>{ const el=e.target;
+  if(e.isIntersecting && !el._in){ el._in=true; sfx(el.dataset.sfxScroll); } else if(!e.isIntersecting) el._in=false; }),{rootMargin:'-30% -25% -30% -25%'});
+document.querySelectorAll('[data-sfx-scroll]').forEach(el=>sio.observe(el));
+
+/* ---------- Poster wall: dealt like a hand of cards ----------
+   The posters start stacked as one deck, fan out in an arc (as if held in two hands), then each glides to its spot. */
+(function(){
+  const wall=document.querySelector('.wall'); if(!wall || calm || !wall.animate) return;
+  const cards=[...wall.querySelectorAll('.poster')];
+  wall.classList.add('deal-wait');
+  function run(){
+    const wr=wall.getBoundingClientRect(), rects=cards.map(c=>c.getBoundingClientRect());
+    const ch=rects[0].height, n=cards.length, mid=(n-1)/2, P=ch*1.05;          // P: pivot distance below the cards
+    const cx=wr.left+wr.width/2, cy=wr.top+Math.min(wr.height/2, ch*.62);     // where the deck is held
+    const small=innerWidth<860, step=small?14:15, fs=small?.8:.9;               // fan angle between cards, fan scale
+    wall.classList.remove('deal-wait'); sfx('deal');
+    cards.forEach((c,i)=>{
+      const r=rects[i], dx=cx-(r.left+r.width/2), dy=cy-(r.top+r.height/2), k=i-mid;
+      const finalRot=getComputedStyle(c).rotate||'0deg';
+      const deck=`translate(${dx+k*4}px,${dy-Math.abs(k)*2}px) rotate(${k*1.6}deg) scale(.84)`;
+      const fan=`translate(${dx}px,${dy}px) translateY(${P}px) rotate(${k*step}deg) translateY(${-P}px) scale(${fs})`;
+      c.style.transformOrigin='50% 50%';
+      const hold=c.animate([
+        {transform:deck,rotate:'0deg',opacity:0},
+        {transform:deck,rotate:'0deg',opacity:1,offset:.14},
+        {transform:deck,rotate:'0deg',opacity:1,offset:.4,easing:'cubic-bezier(.2,.9,.25,1.12)'},
+        {transform:fan,rotate:'0deg',opacity:1}
+      ],{duration:1100,fill:'forwards'});
+      hold.onfinish=()=>{
+        const settle=c.animate([{transform:fan,rotate:'0deg'},{transform:'none',rotate:finalRot}],
+          {duration:760,delay:i*95,easing:'cubic-bezier(.6,0,.2,1)',fill:'backwards'});
+        hold.cancel();
+        settle.onfinish=()=>{ c.style.transformOrigin=''; };
+      };
+    });
+  }
+  const o=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ o.disconnect(); run(); } },{rootMargin:'0px 0px -25% 0px',threshold:.12});
+  o.observe(wall);
+})();
+
+/* ---------- Intro sequence ----------
+   1) flat lime screen, logo flips in  2) once the page has loaded (min ~1.7s, max ~4.5s) the screen and six colour bands
+   sweep up  3) the hero assembles: letters in random order, labels flicker in, PULL ME drops, sound toggle pops. */
+(function(){
+  const intro=document.getElementById('intro'), root=document.documentElement, hero=document.querySelector('.hero');
+  const reveal=()=>{ body.classList.add('ready'); hero.classList.add('in'); heroTitle.classList.add('in'); document.querySelectorAll('.typein').forEach(el=>el.classList.add('in')); };
+  if(!intro || calm){ if(intro) intro.remove(); reveal(); return; }
+  if('scrollRestoration' in history) history.scrollRestoration='manual';
+  scrollTo(0,0); root.classList.add('intro-lock');
+  setTimeout(()=>intro.classList.add('logo'),150);
+  const loaded=new Promise(r=>{ if(document.readyState==='complete') r(); else addEventListener('load',r,{once:true}); });
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  Promise.race([Promise.all([loaded,document.fonts.ready,wait(1700)]),wait(4500)]).then(()=>{
+    intro.classList.add('go');
+    setTimeout(reveal,900);
+    setTimeout(()=>{ intro.remove(); root.classList.remove('intro-lock'); },1500);
+  });
+})();
+</script>
+</body>
+</html>
